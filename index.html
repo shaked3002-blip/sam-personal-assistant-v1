@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sam Personal Assistant V1</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg2: #101833;
+      --panel: rgba(16, 24, 51, 0.82);
+      --panel-2: rgba(255, 255, 255, 0.05);
+      --line: rgba(255,255,255,0.10);
+      --line-2: rgba(255,255,255,0.16);
+      --text: #edf2ff;
+      --muted: #96a0c2;
+      --muted-2: #7380a8;
+      --accent: #7c8cff;
+      --accent-2: #42d6b5;
+      --warn: #ffcc66;
+      --danger: #ff6b8b;
+      --success: #58e1a8;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(124, 140, 255, 0.20), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(66, 214, 181, 0.16), transparent 22%),
+        linear-gradient(180deg, #08101f 0%, #09101d 45%, #0b1328 100%);
+      overflow: hidden;
+    }
+
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 360px;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      min-height: 0;
+    }
+
+    .sidebar, .rightbar, .main {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      overflow: hidden;
+    }
+
+    .topbar {
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06111c;
+      box-shadow: 0 10px 26px rgba(124, 140, 255, 0.25);
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 999px; background: var(--success);
+      box-shadow: 0 0 0 6px rgba(88, 225, 168, 0.15);
+    }
+
+    .section {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:last-child { border-bottom: 0; }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #fff;
+      letter-spacing: .02em;
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+    }
+
+    .stat strong { display: block; font-size: 22px; margin-bottom: 4px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      max-height: 320px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .task {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .task:hover { border-color: var(--line-2); }
+    .task.active { outline: 2px solid rgba(124, 140, 255, 0.35); }
+
+    .task-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-title {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      white-space: nowrap;
+    }
+
+    .badge.completed { color: var(--success); }
+    .badge.active { color: #9bc1ff; }
+    .badge.queued { color: var(--warn); }
+    .badge.onhold { color: #f7b26b; }
+    .badge.private { color: #d7a3ff; }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .progress {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+
+    .progress > div {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+      color: var(--text);
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: var(--line-2); }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(124,140,255,0.28), rgba(66,214,181,0.25));
+      border-color: rgba(124,140,255,0.35);
+    }
+    .btn.danger { background: rgba(255, 107, 139, 0.12); }
+    .btn.ghost { background: transparent; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .chat-shell {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .chat-log {
+      overflow: auto;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .msg {
+      max-width: min(85%, 760px);
+      padding: 14px 16px;
+      border-radius: 18px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      border: 1px solid var(--line);
+    }
+
+    .msg.assistant {
+      background: rgba(124,140,255,0.10);
+      border-top-left-radius: 6px;
+    }
+
+    .msg.user {
+      margin-left: auto;
+      background: rgba(255,255,255,0.05);
+      border-top-right-radius: 6px;
+    }
+
+    .msg.system {
+      max-width: 100%;
+      background: rgba(66,214,181,0.08);
+      color: #d6fff5;
+    }
+
+    .msg .meta {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .composer {
+      border-top: 1px solid var(--line);
+      padding: 14px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .composer form {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 10px;
+    }
+
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 12px 13px;
+      outline: none;
+    }
+
+    textarea:focus, input:focus, select:focus { border-color: rgba(124,140,255,0.55); box-shadow: 0 0 0 4px rgba(124,140,255,0.12); }
+    textarea { resize: none; min-height: 52px; max-height: 120px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .fieldset {
+      display: grid;
+      gap: 8px;
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .mini {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .scroll {
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .rightbar .section { overflow: hidden; }
+
+    .memory-item, .integration-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: var(--line);
+      margin: 12px 0;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 204, 102, 0.10);
+      border: 1px solid rgba(255, 204, 102, 0.25);
+      color: #ffe3ac;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 18, 0.72);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal {
+      width: min(560px, 96vw);
+      background: rgba(16, 24, 51, 0.96);
+      border: 1px solid var(--line-2);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .modal h3 { margin: 0 0 8px; font-size: 18px; }
+    .modal p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .detail-box {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--line);
+    }
+
+    .detail-box h3 { margin: 0; font-size: 16px; }
+    .detail-box p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+
+    @media (max-width: 1280px) {
+      .app { grid-template-columns: 300px minmax(0, 1fr); }
+      .rightbar { display: none; }
+    }
+
+    @media (max-width: 860px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: 1fr; height: auto; overflow: visible; }
+      .sidebar { order: 2; }
+      .main { order: 1; min-height: 70vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="panel sidebar">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">S</div>
+          <div class="title">
+            <h1>Sam Personal Assistant</h1>
+            <p>V1 prototype · chat, voice, tasks, private mode</p>
+          </div>
+        </div>
+        <div class="pill"><span class="status-dot"></span><span id="activeCountLabel">0 active</span></div>
+      </div>
+
+      <div class="section">
+        <div class="stats">
+          <div class="stat"><strong id="statTotal">0</strong><span>Total tasks</span></div>
+          <div class="stat"><strong id="statCompleted">0</strong><span>Completed</span></div>
+          <div class="stat"><strong id="statQueued">0</strong><span>Queued</span></div>
+          <div class="stat"><strong id="statPrivate">0</strong><span>Private</span></div>
+        </div>
+      </div>
+
+      <div class="section" style="min-height:0; display:grid; grid-template-rows:auto 1fr; gap:12px;">
+        <div class="row" style="justify-content:space-between;">
+          <h2 style="margin:0;">Tasks</h2>
+          <div class="row small muted">
+            <span class="kbd">Max 10 active</span>
+            <span class="kbd">On-hold excluded</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="addVoiceTaskBtn">Voice memo → task</button>
+          <button class="btn" id="markSelectedDoneBtn">Mark complete</button>
+        </div>
+        <div class="list scroll" id="taskList"></div>
+      </div>
+
+      <div class="section">
+        <h2>Quick actions</h2>
+        <div class="chip-row">
+          <button class="chip" data-prompt="Create a reminder for tomorrow at 9am to call the dentist.">Reminder</button>
+          <button class="chip" data-prompt="Draft a task for following up with the client and set it to private.">Private task</button>
+          <button class="chip" data-prompt="Create a task to review my calendar this afternoon.">Calendar check</button>
+          <button class="chip" data-prompt="Add a voice note task for groceries and errands.">Voice note</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="panel main">
+      <div class="topbar">
+        <div>
+          <div class="row">
+            <h1 style="margin:0; font-size:18px;">Conversation</h1>
+            <span class="pill">Type <strong>task:</strong> to create a task quickly</span>
+          </div>
+          <p class="muted small" style="margin:6px 0 0;">Sam can chat, extract tasks, speak replies, and keep task context in sync.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="speakToggleBtn">Voice replies: on</button>
+          <button class="btn" id="privateModeBtn">Private mode</button>
+        </div>
+      </div>
+
+      <div class="section" style="padding-bottom:14px;">
+        <div class="chip-row">
+          <button class="chip" data-chat="What can you do in V1?">What can you do in V1?</button>
+          <button class="chip" data-chat="Show me my active tasks.">Active tasks</button>
+          <button class="chip" data-chat="Create a private task to send the report after approval.">Create private task</button>
+          <button class="chip" data-chat="Record a voice memo about buying groceries tomorrow.">Voice memo</button>
+        </div>
+      </div>
+
+      <div class="chat-shell">
+        <div class="chat-log" id="chatLog"></div>
+        <div class="composer">
+          <form id="chatForm">
+            <textarea id="chatInput" placeholder="Message Sam… e.g. task: finish onboarding docs by Friday"></textarea>
+            <button class="btn" type="button" id="voiceBtn">🎙️</button>
+            <button class="btn" type="button" id="sendSpeakBtn">Speak</button>
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel rightbar">
+      <div class="topbar">
+        <div>
+          <h1 style="margin:0; font-size:18px;">Control panel</h1>
+          <p class="muted small" style="margin:6px 0 0;">Memory, integrations, private access, and task details.</p>
+        </div>
+        <span class="pill">Local V1</span>
+      </div>
+
+      <div class="section">
+        <h2>Selected task</h2>
+        <div class="detail-box" id="taskDetail">
+          <h3>No task selected</h3>
+          <p>Select a task from the list to view details, progress, and actions.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Integrations</h2>
+        <div class="scroll" style="display:grid; gap:8px; max-height: 220px;" id="integrationList"></div>
+        <div class="mini" style="margin-top:10px;">V1 asks for access during setup and stores permission state locally in this prototype.</div>
+      </div>
+
+      <div class="section">
+        <h2>Memory</h2>
+        <div class="form-grid">
+          <div class="grid-2">
+            <input id="memoryKey" placeholder="Memory key" />
+            <input id="memoryValue" placeholder="Value" />
+          </div>
+          <div class="grid-2">
+            <select id="memorySensitivity">
+              <option value="normal">Normal</option>
+              <option value="private">Private</option>
+            </select>
+            <button class="btn primary" id="addMemoryBtn" type="button">Add memory</button>
+          </div>
+        </div>
+        <div class="scroll" style="display:grid; gap:8px; margin-top:12px; max-height: 180px;" id="memoryList"></div>
+      </div>
+
+      <div class="section">
+        <h2>Private access</h2>
+        <div class="alert">Private items require the user-chosen passphrase before opening. This prototype uses a local passphrase gate.</div>
+        <div class="form-grid" style="margin-top:10px;">
+          <input id="privatePhraseInput" placeholder="Set passphrase (default: sam-open)" />
+          <button class="btn" id="savePrivatePhraseBtn" type="button">Save passphrase</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop hidden" id="privateModal">
+    <div class="modal">
+      <h3>Private mode verification</h3>
+      <p>Enter the passphrase to open this private task or sensitive conversation.</p>
+      <input id="privateCheckInput" placeholder="Passphrase" />
+      <div class="modal-actions">
+        <button class="btn ghost" id="cancelPrivateBtn" type="button">Cancel</button>
+        <button class="btn primary" id="verifyPrivateBtn" type="button">Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sam-pa-v1';
+    const ACTIVE_LIMIT = 10;
+
+    const defaultState = {
+      voiceReplies: true,
+      privateMode: false,
+      privatePhrase: 'sam-open',
+      selectedTaskId: null,
+      tasks: [
+        { id: crypto.randomUUID(), title: 'Review calendar for Thursday', notes: 'Check conflicts and confirm open blocks.', due: '2026-06-25', priority: 'high', conditions: 'Calendar reviewed and conflicts cleared.', status: 'active', private: false, progress: 42, source: 'assistant', createdAt: Date.now() - 86400000 },
+        { id: crypto.randomUUID(), title: 'Follow up with client on invoice', notes: 'Draft message and wait for approval before sending.', due: '2026-06-26', priority: 'high', conditions: 'Message drafted and user approves send.', status: 'on-hold', private: true, progress: 30, source: 'user', createdAt: Date.now() - 7200000 },
+        { id: crypto.randomUUID(), title: 'Buy groceries', notes: 'Milk, eggs, coffee, fruit.', due: '2026-06-24', priority: 'medium', conditions: 'Items purchased or ordered.', status: 'queued', private: false, progress: 10, source: 'voice', createdAt: Date.now() - 3600000 }
+      ],
+      chat: [
+        { role: 'assistant', type: 'system', text: 'Sam V1 is ready. Create tasks, record voice notes, toggle private mode, and manage integrations from this screen.' },
+        { role: 'assistant', text: 'I can turn a voice memo into a task, keep up to 10 tasks active, and push a completion confirmation when conditions are met.' }
+      ],
+      integrations: [
+        { name: 'Calendar', enabled: true },
+        { name: 'Contacts', enabled: true },
+        { name: 'Email', enabled: false },
+        { name: 'SMS', enabled: false },
+        { name: 'Reminders', enabled: true },
+        { name: 'Voice input/output', enabled: true }
+      ],
+      memory: [
+        { id: crypto.randomUUID(), key: 'Assistant identity', value: 'Sam', sensitivity: 'normal' },
+        { id: crypto.randomUUID(), key: 'V1 scope', value: 'Task management, voice memo intake, private mode, notifications, memory control.', sensitivity: 'normal' }
+      ]
+    };
+
+    const state = loadState();
+    let pendingPrivateTaskId = null;
+    let recognition = null;
+
+    const el = (id) => document.getElementById(id);
+    const chatLog = el('chatLog');
+    const taskList = el('taskList');
+    const taskDetail = el('taskDetail');
+    const integrationList = el('integrationList');
+    const memoryList = el('memoryList');
+    const privateModal = el('privateModal');
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved) return structuredClone(defaultState);
+        return {
+          ...structuredClone(defaultState),
+          ...saved,
+          tasks: saved.tasks ?? structuredClone(defaultState.tasks),
+          chat: saved.chat ?? structuredClone(defaultState.chat),
+          integrations: saved.integrations ?? structuredClone(defaultState.integrations),
+          memory: saved.memory ?? structuredClone(defaultState.memory),
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function activeTasks() {
+      return state.tasks.filter(t => t.status === 'active');
+    }
+
+    function queuedTasks() {
+      return state.tasks.filter(t => t.status === 'queued');
+    }
+
+    function completedTasks() {
+      return state.tasks.filter(t => t.status === 'completed');
+    }
+
+    function privateTasks() {
+      return state.tasks.filter(t => t.private);
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return 'No due date';
+      return new Date(dateStr + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function taskBadge(task) {
+      const cls = task.status === 'active' ? 'active' : task.status === 'queued' ? 'queued' : task.status === 'on-hold' ? 'onhold' : task.status === 'completed' ? 'completed' : '';
+      return `<span class="badge ${cls}">${task.status.replace('-', ' ')}</span>` + (task.private ? ' <span class="badge private">private</span>' : '');
+    }
+
+    function renderChat() {
+      chatLog.innerHTML = state.chat.map((m) => {
+        const cls = m.type === 'system' ? 'system' : m.role === 'user' ? 'user' : 'assistant';
+        const label = m.type === 'system' ? 'System' : m.role === 'user' ? 'You' : 'Sam';
+        return `<div class="msg ${cls}"><div class="meta"><strong>${label}</strong><span>${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span></div>${escapeHtml(m.text)}</div>`;
+      }).join('');
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function renderTasks() {
+      const total = state.tasks.length;
+      el('statTotal').textContent = total;
+      el('statCompleted').textContent = completedTasks().length;
+      el('statQueued').textContent = queuedTasks().length;
+      el('statPrivate').textContent = privateTasks().length;
+      el('activeCountLabel').textContent = `${activeTasks().length} active`;
+
+      taskList.innerHTML = state.tasks
+        .slice()
+        .sort((a, b) => priorityRank(a.priority) - priorityRank(b.priority) || b.createdAt - a.createdAt)
+        .map(task => {
+          const active = task.id === state.selectedTaskId ? 'active' : '';
+          return `
+            <div class="task ${active}" data-task-id="${task.id}">
+              <div class="task-top">
+                <div>
+                  <p class="task-title">${escapeHtml(task.title)}</p>
+                  <div class="task-meta">
+                    <span>${task.priority}</span>
+                    <span>Due ${formatDate(task.due)}</span>
+                    <span>${task.source}</span>
+                  </div>
+                </div>
+                <div style="text-align:right;">${taskBadge(task)}</div>
+              </div>
+              <div class="progress"><div style="width:${Math.max(0, Math.min(100, task.progress || 0))}%"></div></div>
+              <div class="small muted">${escapeHtml(task.notes || 'No notes yet.')}</div>
+            </div>
+          `;
+        }).join('');
+
+      taskList.querySelectorAll('[data-task-id]').forEach(node => {
+        node.addEventListener('click', () => {
+          const task = state.tasks.find(t => t.id === node.dataset.taskId);
+          selectTask(task.id);
+          if (task.private && !state.privateMode) {
+            openPrivateModal(task.id);
+          }
+        });
+      });
+
+      updateTaskDetail();
+    }
+
+    function renderIntegrations() {
+      integrationList.innerHTML = state.integrations.map((i, idx) => `
+        <label class="integration-item">
+          <span>${escapeHtml(i.name)}</span>
+          <input type="checkbox" ${i.enabled ? 'checked' : ''} data-integration-index="${idx}" />
+        </label>
+      `).join('');
+      integrationList.querySelectorAll('input[data-integration-index]').forEach(input => {
+        input.addEventListener('change', () => {
+          const idx = Number(input.dataset.integrationIndex);
+          state.integrations[idx].enabled = input.checked;
+          pushSystem(`Integration ${state.integrations[idx].name} ${input.checked ? 'enabled' : 'disabled'}.`);
+          saveState();
+        });
+      });
+    }
+
+    function renderMemory() {
+      memoryList.innerHTML = state.memory.map(item => `
+        <div class="memory-item">
+          <div>
+            <div style="font-size:13px; font-weight:700;">${escapeHtml(item.key)}</div>
+            <div class="small muted">${escapeHtml(item.value)} · ${item.sensitivity}</div>
+          </div>
+          <button class="btn danger" data-remove-memory="${item.id}">Delete</button>
+        </div>
+      `).join('');
+      memoryList.querySelectorAll('[data-remove-memory]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.memory = state.memory.filter(m => m.id !== btn.dataset.removeMemory);
+          pushSystem('Memory entry deleted.');
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function updateTaskDetail() {
+      const task = state.tasks.find(t => t.id === state.selectedTaskId);
+      if (!task) {
+        taskDetail.innerHTML = `<h3>No task selected</h3><p>Select a task from the list to view details, progress, and actions.</p>`;
+        return;
+      }
+      taskDetail.innerHTML = `
+        <h3>${escapeHtml(task.title)}</h3>
+        <p>${escapeHtml(task.notes || 'No notes yet.')}</p>
+        <div class="row small muted"><span>Priority: <strong>${escapeHtml(task.priority)}</strong></span><span>Due: <strong>${formatDate(task.due)}</strong></span></div>
+        <div class="row small muted"><span>Status: <strong>${escapeHtml(task.status)}</strong></span><span>Progress: <strong>${task.progress || 0}%</strong></span></div>
+        <div class="row small muted"><span>Completion: <strong>${escapeHtml(task.conditions || 'No conditions defined')}</strong></span></div>
+        <div class="toolbar">
+          <button class="btn" id="taskHoldBtn">On-hold</button>
+          <button class="btn" id="taskActiveBtn">Active</button>
+          <button class="btn" id="taskDoneBtn">Complete</button>
+        </div>
+      `;
+      el('taskHoldBtn')?.addEventListener('click', () => setTaskStatus(task.id, 'on-hold'));
+      el('taskActiveBtn')?.addEventListener('click', () => setTaskStatus(task.id, canActivate(task.id) ? 'active' : 'queued'));
+      el('taskDoneBtn')?.addEventListener('click', () => completeTask(task.id, true));
+    }
+
+    function renderVoiceToggle() {
+      el('speakToggleBtn').textContent = `Voice replies: ${state.voiceReplies ? 'on' : 'off'}`;
+      el('privateModeBtn').textContent = `Private mode: ${state.privateMode ? 'on' : 'off'}`;
+      el('privatePhraseInput').value = state.privatePhrase;
+    }
+
+    function renderAll() {
+      renderChat();
+      renderTasks();
+      renderIntegrations();
+      renderMemory();
+      renderVoiceToggle();
+      updateTaskDetail();
+      saveState();
+    }
+
+    function priorityRank(priority) {
+      return ({ high: 0, medium: 1, low: 2 })[priority] ?? 3;
+    }
+
+    function canActivate(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return false;
+      if (task.status === 'on-hold' || task.status === 'completed') return false;
+      return activeTasks().length < ACTIVE_LIMIT;
+    }
+
+    function selectTask(id) {
+      state.selectedTaskId = id;
+      renderTasks();
+      saveState();
+    }
+
+    function setTaskStatus(id, status) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.status = status;
+      task.progress = status === 'completed' ? 100 : task.progress ?? 0;
+      if (status === 'active' && activeTasks().length > ACTIVE_LIMIT) {
+        task.status = 'queued';
+      }
+      pushSystem(`Task "${task.title}" moved to ${task.status}.`);
+      saveState();
+      renderAll();
+    }
+
+    function completeTask(id, userConfirmed = false) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.status = 'completed';
+      task.progress = 100;
+      pushSystem(`Push notification: "${task.title}" has been completed${userConfirmed ? ' after user confirmation' : ''}.`);
+      speak(`Task completed: ${task.title}.`);
+      saveState();
+      renderAll();
+    }
+
+    function maybeQueueTask(task) {
+      if (task.status === 'on-hold' || task.status === 'completed') return;
+      if (activeTasks().length >= ACTIVE_LIMIT) task.status = 'queued';
+      else task.status = 'active';
+    }
+
+    function createTaskFromText(text, source = 'user') {
+      const parsed = parseTaskText(text);
+      const task = {
+        id: crypto.randomUUID(),
+        title: parsed.title,
+        notes: parsed.notes,
+        due: parsed.due,
+        priority: parsed.priority,
+        conditions: parsed.conditions,
+        status: parsed.private ? 'queued' : 'active',
+        private: parsed.private,
+        progress: parsed.progress,
+        source,
+        createdAt: Date.now()
+      };
+      maybeQueueTask(task);
+      state.tasks.unshift(task);
+      state.selectedTaskId = task.id;
+      pushAssistant(`I created a ${task.private ? 'private ' : ''}task: "${task.title}". It is now ${task.status}.`);
+      saveState();
+      renderAll();
+      return task;
+    }
+
+    function parseTaskText(text) {
+      const lower = text.toLowerCase();
+      const privateTask = /\bprivate\b/.test(lower) || state.privateMode;
+      const dueMatch = text.match(/\b(?:by|due|on)\s+([A-Za-z0-9,\-/ ]{3,20})/i);
+      const date = dueMatch ? normalizeDate(dueMatch[1]) : '';
+      const title = text.replace(/^task:\s*/i, '').replace(/\b(private|urgent)\b/gi, '').trim().replace(/[.]+$/, '') || 'Untitled task';
+      const priority = /\burgent\b|\bhigh\b/.test(lower) ? 'high' : /\blow\b/.test(lower) ? 'low' : 'medium';
+      const conditions = extractConditions(text) || 'User confirms completion conditions and the task reaches the expected state.';
+      return {
+        title: title.charAt(0).toUpperCase() + title.slice(1),
+        notes: text,
+        due: date,
+        priority,
+        conditions,
+        progress: 15,
+        private: privateTask
+      };
+    }
+
+    function extractConditions(text) {
+      const match = text.match(/(?:when|once|after)\s+(.+?)(?:\.|$)/i);
+      return match ? match[1].trim() : '';
+    }
+
+    function normalizeDate(text) {
+      const cleaned = text.trim();
+      const now = new Date();
+      if (/today/i.test(cleaned)) return isoDate(now);
+      if (/tomorrow/i.test(cleaned)) return isoDate(new Date(now.getTime() + 86400000));
+      const parsed = new Date(cleaned);
+      return Number.isNaN(parsed.getTime()) ? '' : isoDate(parsed);
+    }
+
+    function isoDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function pushAssistant(text) {
+      state.chat.push({ role: 'assistant', text });
+      renderChat();
+      speak(text);
+      saveState();
+    }
+
+    function pushSystem(text) {
+      state.chat.push({ role: 'assistant', type: 'system', text });
+      renderChat();
+      saveState();
+    }
+
+    function pushUser(text) {
+      state.chat.push({ role: 'user', text });
+      renderChat();
+      saveState();
+    }
+
+    function respondToMessage(text) {
+      const trimmed = text.trim();
+      const lower = trimmed.toLowerCase();
+      if (!trimmed) return;
+      pushUser(trimmed);
+
+      if (/^task:/i.test(trimmed) || /\bcreate (a )?task\b/i.test(trimmed) || /\bvoice memo\b/i.test(lower)) {
+        createTaskFromText(trimmed.replace(/^task:\s*/i, ''), /voice memo/i.test(lower) ? 'voice' : 'user');
+        return;
+      }
+
+      if (/\bshow me my active tasks\b/i.test(lower)) {
+        const active = activeTasks().map(t => `• ${t.title} (${t.priority}, ${formatDate(t.due)})`).join('\n') || 'No active tasks.';
+        pushAssistant(`Here are your active tasks:\n${active}`);
+        return;
+      }
+
+      if (/\bwhat can you do\b/i.test(lower) || /\bv1\b/i.test(lower)) {
+        pushAssistant('V1 can chat, create tasks, convert voice memos to tasks, manage up to 10 active tasks, queue extra work, use private mode with a passphrase, and send completion push notifications.');
+        return;
+      }
+
+      if (/\bprivate\b/.test(lower) && /task/i.test(lower)) {
+        const task = createTaskFromText(trimmed, 'user');
+        task.private = true;
+        task.status = canActivate(task.id) ? 'active' : 'queued';
+        pushAssistant(`I marked "${task.title}" as private. Open it through private mode with your passphrase.`);
+        return;
+      }
+
+      if (/\bvoice memo\b/i.test(lower)) {
+        createTaskFromText(trimmed, 'voice');
+        return;
+      }
+
+      if (/\bremind me\b/i.test(lower)) {
+        pushAssistant('I can turn that into a reminder task. If you want, start with "task:" and include the due date and completion condition.');
+        return;
+      }
+
+      pushAssistant('Understood. I can turn that into a task, keep it active or queued, and track it until completion.');
+    }
+
+    function speak(text) {
+      if (!state.voiceReplies || !('speechSynthesis' in window)) return;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1;
+      utter.pitch = 1;
+      utter.lang = 'en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setupSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return null;
+      const r = new SR();
+      r.lang = 'en-US';
+      r.interimResults = false;
+      r.maxAlternatives = 1;
+      r.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        el('chatInput').value = transcript;
+        respondToMessage(transcript);
+      };
+      r.onerror = () => pushSystem('Voice recognition failed or was blocked by the browser.');
+      return r;
+    }
+
+    function openPrivateModal(taskId) {
+      pendingPrivateTaskId = taskId;
+      privateModal.classList.remove('hidden');
+      el('privateCheckInput').value = '';
+      el('privateCheckInput').focus();
+    }
+
+    function closePrivateModal() {
+      privateModal.classList.add('hidden');
+      pendingPrivateTaskId = null;
+    }
+
+    function verifyPrivateAccess() {
+      const input = el('privateCheckInput').value.trim();
+      if (input && input === state.privatePhrase.trim()) {
+        state.privateMode = true;
+        closePrivateModal();
+        pushAssistant('Private access verified.');
+        saveState();
+        renderAll();
+        if (pendingPrivateTaskId) selectTask(pendingPrivateTaskId);
+        return;
+      }
+      pushSystem('Private access denied.');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    // Events
+    el('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = el('chatInput').value;
+      el('chatInput').value = '';
+      respondToMessage(text);
+    });
+
+    el('voiceBtn').addEventListener('click', () => {
+      if (!recognition) recognition = setupSpeechRecognition();
+      if (!recognition) {
+        pushSystem('Speech recognition is not available in this browser. Type a task or open the page in a browser that supports Web Speech API.');
+        return;
+      }
+      try { recognition.start(); pushSystem('Listening for voice input…'); } catch {
+        pushSystem('Voice recognition is already running.');
+      }
+    });
+
+    el('sendSpeakBtn').addEventListener('click', () => {
+      const text = el('chatInput').value.trim();
+      if (text) speak(text);
+    });
+
+    el('speakToggleBtn').addEventListener('click', () => {
+      state.voiceReplies = !state.voiceReplies;
+      pushSystem(`Voice replies ${state.voiceReplies ? 'enabled' : 'disabled'}.`);
+      renderAll();
+    });
+
+    el('privateModeBtn').addEventListener('click', () => {
+      state.privateMode = !state.privateMode;
+      pushSystem(`Private mode ${state.privateMode ? 'enabled' : 'disabled'}.`);
+      renderAll();
+    });
+
+    el('savePrivatePhraseBtn').addEventListener('click', () => {
+      const phrase = el('privatePhraseInput').value.trim();
+      if (!phrase) return;
+      state.privatePhrase = phrase;
+      pushSystem('Private passphrase saved.');
+      renderAll();
+    });
+
+    el('verifyPrivateBtn').addEventListener('click', verifyPrivateAccess);
+    el('cancelPrivateBtn').addEventListener('click', closePrivateModal);
+
+    el('privateCheckInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPrivateAccess();
+    });
+
+    el('addMemoryBtn').addEventListener('click', () => {
+      const key = el('memoryKey').value.trim();
+      const value = el('memoryValue').value.trim();
+      const sensitivity = el('memorySensitivity').value;
+      if (!key || !value) return;
+      state.memory.unshift({ id: crypto.randomUUID(), key, value, sensitivity });
+      el('memoryKey').value = '';
+      el('memoryValue').value = '';
+      pushAssistant(`Memory saved: ${key}.`);
+      saveState();
+      renderAll();
+    });
+
+    el('addVoiceTaskBtn').addEventListener('click', () => {
+      createTaskFromText('Voice memo: add a new task', 'voice');
+    });
+
+    el('markSelectedDoneBtn').addEventListener('click', () => {
+      const task = state.tasks.find(t => t.id === state.selectedTaskId);
+      if (!task) return pushSystem('Select a task first.');
+      completeTask(task.id, true);
+    });
+
+    document.querySelectorAll('[data-chat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        el('chatInput').value = btn.dataset.chat;
+        el('chatInput').focus();
+      });
+    });
+
+    document.querySelectorAll('[data-prompt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.dataset.prompt;
+        respondToMessage(text);
+      });
+    });
+
+    // Seed demo task if needed
+    if (!state.chat.length) {
+      state.chat.push({ role: 'assistant', type: 'system', text: 'Sam V1 is ready.' });
+    }
+    if (!state.selectedTaskId && state.tasks[0]) state.selectedTaskId = state.tasks[0].id;
+
+    // If tasks are already over limit, normalize queue
+    state.tasks.forEach(task => {
+      if (task.status === 'active' && activeTasks().length > ACTIVE_LIMIT) task.status = 'queued';
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
